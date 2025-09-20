@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ak's Writing - Typing Speed Visualizer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+  /* Reset and base styles */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    margin: 0;
+    min-height: 100vh;
+    color: #222;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background elements */
+  .bg-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .floating-shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: float 15s infinite linear;
+  }
+
+  .shape-1 {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.15);
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+    animation-duration: 25s;
+  }
+
+  .shape-2 {
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.1);
+    top: 60%;
+    right: 10%;
+    animation-delay: -5s;
+    animation-duration: 30s;
+  }
+
+  .shape-3 {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    bottom: 20%;
+    left: 20%;
+    animation-delay: -10s;
+    animation-duration: 20s;
+  }
+
+  @keyframes float {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate(20px, 40px) rotate(90deg);
+    }
+    50% {
+      transform: translate(0, 80px) rotate(180deg);
+    }
+    75% {
+      transform: translate(-20px, 40px) rotate(270deg);
+    }
+    100% {
+      transform: translate(0, 0) rotate(360deg);
+    }
+  }
+
+  /* Main container */
+  .container {
+    max-width: 800px;
+    width: 90%;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    padding: 2.5rem 3rem 3rem;
+    margin: 2rem auto;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  /* Add some visual flair to container */
+  .container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #FF9A8B, #FF6A88, #FF99AC);
+  }
+
+  /* Header styles */
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-weight: 900;
+    font-size: 2.8rem;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(90deg, #3498db, #2c3e50);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    user-select: none;
+  }
+
+  .subtitle {
+    color: #7f8c8d;
+    font-size: 1.15rem;
+    margin-bottom: 1.5rem;
+    user-select: none;
+  }
+
+  /* Level selection */
+  .level-selector {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .level-btn {
+    padding: 12px 26px;
+    background: #ecf0f1;
+    border: none;
+    border-radius: 50px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    user-select: none;
+    font-size: 1rem;
+    min-width: 110px;
+  }
+
+  .level-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .level-btn.active {
+    color: white;
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+  }
+
+  .level-1.active {
+    background: #2ecc71;
+    box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+  }
+
+  .level-2.active {
+    background: #3498db;
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+  }
+
+  .level-3.active {
+    background: #9b59b6;
+    box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+  }
+
+  .level-4.active {
+    background: #e67e22;
+    box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4);
+  }
+
+  .level-5.active {
+    background: #e74c3c;
+    box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+  }
+
+  .level-btn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    box-shadow: none;
+    color: #7f8c8d;
+  }
+
+  /* Sentence display */
+  .sentence-box {
+    background: #ecf0f1;
+    border-radius: 12px;
+    padding: 1.5rem 1.75rem;
+    font-size: 1.35rem;
+    line-height: 1.7;
+    user-select: none;
+    margin-bottom: 1.5rem;
+    color: #34495e;
+    min-height: 5rem;
+    position: relative;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+    font-weight: 600;
+  }
+
+  .sentence-box::before {
+    content: '"';
+    position: absolute;
+    top: 12px;
+    left: 18px;
+    font-size: 3.5rem;
+    opacity: 0.1;
+    font-family: Georgia, serif;
+    user-select: none;
+  }
+
+  /* Input area */
+  .input-container {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 130px;
+    font-size: 1.25rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: 12px;
+    border: 2px solid #ddd;
+    resize: none;
+    outline: none;
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  textarea::placeholder {
+    color: #95a5a6;
+    font-weight: 500;
+  }
+
+  textarea:focus {
+    border-color: #3498db;
+    box-shadow: 0 5px 15px rgba(52, 152, 219, 0.25);
+  }
+
+  .input-hint {
+    position: absolute;
+    bottom: -22px;
+    right: 10px;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    user-select: none;
+  }
+
+  /* Progress bar */
+  .progress-container {
+    background: #ecf0f1;
+    border-radius: 12px;
+    height: 22px;
+    margin: 2rem 0;
+    overflow: hidden;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 12px;
+    transition: width 0.3s ease;
+    background: linear-gradient(90deg, #3498db, #2980b9);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background-image: linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.2) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.2) 50%,
+      rgba(255, 255, 255, 0.2) 75%,
+      transparent 75%,
+      transparent
+    );
+    z-index: 1;
+    background-size: 50px 50px;
+    animation: move 2s linear infinite;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+  }
+
+  @keyframes move {
+    0% {
+      background-position: 0 0;
+    }
+    100% {
+      background-position: 50px 50px;
+    }
+  }
+
+  /* Stats display */
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: #34495e;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .stat-item {
+    background: rgba(236, 240, 241, 0.9);
+    padding: 14px 24px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    min-width: 140px;
+    justify-content: center;
+  }
+
+  .stat-item i {
+    font-size: 1.4rem;
+  }
+
+  .accuracy i {
+    color: #2ecc71;
+  }
+
+  .wpm i {
+    color: #3498db;
+  }
+
+  .time i {
+    color: #e74c3c;
+  }
+
+  /* Results display */
+  .results {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 1.5rem 0;
+    color: #2c3e50;
+    min-height: 3rem;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    background: rgba(236, 240, 241, 0.9);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+
+  /* Button styles */
+  button {
+    display: block;
+    margin: 0 auto;
+    color: white;
+    border: none;
+    padding: 1rem 3rem;
+    font-size: 1.25rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    user-select: none;
+  }
+
+  #restartBtn {
+    background: linear-gradient(90deg, #3498db, #2980b9);
+  }
+
+  #restartBtn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+  }
+
+  #restartBtn:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Confetti container */
+  .confetti-container {
+    pointer-events: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    z-index: 100;
+    display: none;
+  }
+
+  .confetti {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    opacity: 0.9;
+    border-radius: 2px;
+    animation: confetti-fall linear forwards;
+  }
+
+  .confetti:nth-child(5n) {
+    background-color: #f1c40f;
+  }
+  .confetti:nth-child(5n+1) {
+    background-color: #e74c3c;
+  }
+  .confetti:nth-child(5n+2) {
+    background-color: #3498db;
+  }
+  .confetti:nth-child(5n+3) {
+    background-color: #2ecc71;
+  }
+  .confetti:nth-child(5n+4) {
+    background-color: #9b59b6;
+  }
+
+  @keyframes confetti-fall {
+    0% {
+      transform: translateY(-100px) rotate(0deg);
+      opacity: 1;
+    }
+    90% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  /* Level complete animation */
+  .level-complete {
+    text-align: center;
+    margin: 1rem 0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #2c3e50;
+    animation: pulse 1.5s infinite;
+    user-select: none;
+  }
+
+  @keyframes pulse {
+    0% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 3rem;
+    padding: 1.5rem;
+    color: white;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 12px;
+    user-select: none;
+  }
+
+  .footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 800px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .footer-left {
+    text-align: left;
+    flex: 1;
+    font-size: 0.95rem;
+  }
+
+  .footer-right {
+    text-align: right;
+    flex: 1;
+  }
+
+  .footer-right h4 {
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .socials {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+  }
+
+  .socials a {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    color: white;
+    text-align: center;
+    line-height: 40px;
+    font-size: 1.3rem;
+    transition: all 0.3s ease;
+  }
+
+  .socials a:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-3px);
+  }
+
+  /* Responsive styles */
+  @media (max-width: 768px) {
+    .container {
+      padding: 1.5rem 1.8rem 2rem;
+      width: 95%;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+    }
+
+    .sentence-box {
+      font-size: 1.15rem;
+      min-height: 4rem;
+      padding: 1rem 1.25rem;
+    }
+
+    textarea {
+      font-size: 1.1rem;
+      min-height: 110px;
+    }
+
+    .stats {
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-item {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .footer-content {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .footer-left,
+    .footer-right {
+      text-align: center;
+    }
+
+    .socials {
+      justify-content: center;
+    }
+
+    .level-btn {
+      min-width: 90px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Animated background elements -->
+  <div class="  <div class="bg-animation">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+  </div>
+
+  <main class="container" role="main" aria-label="Typing Speed Visualizer">
+    <header>
+      <h1>Ak's Writing</h1>
+      <p class="subtitle">Level up your typing skills with our fun and engaging typing test</p>
+    </header>
+
+    <section class="level-selector" aria-label="Select difficulty level">
+      <button class="level-btn level-1 active" data-level="1">Level 1 - Easy</button>
+      <button class="level-btn level-2" data-level="2" disabled>Level 2 - Medium</button>
+      <button class="level-btn level-3" data-level="3" disabled>Level 3 - Hard</button>
+      <button class="level-btn level-4" data-level="4" disabled>Level 4 - Expert</button>
+      <button class="level-btn level-5" data-level="5" disabled>Level 5 - Master</button>
+    </section>
+
+    <section aria-label="Sentence to type">
+      <div class="sentence-box" id="sentence" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <section class="input-container" aria-label="Typing input area">
+      <textarea id="inputArea" placeholder="Start typing here..." aria-describedby="instructions" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div id="instructions" class="input-hint">Press Ctrl + Enter to restart | Esc to clear</div>
+    </section>
+
+    <section aria-label="Progress bar">
+      <div class="progress-container" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-live="polite" aria-atomic="true">
+      <div class="stat-item accuracy"><i class="fas fa-bullseye"></i> <span id="accuracy">Accuracy: 100%</span></div>
+      <div class="stat-item wpm"><i class="fas fa-tachometer-alt"></i> <span id="wpm">WPM: 0</span></div>
+      <div class="stat-item time"><i class="fas fa-clock"></i> <span id="time">Time: 0s</span></div>
+    </section>
+
+    <div class="level-complete" id="levelComplete" style="display: none;">Level Complete! 🎉</div>
+
+    <section class="results" id="results" aria-live="polite" aria-atomic="true"></section>
+
+    <button id="restartBtn" type="button" aria-label="Restart typing test" disabled>Restart Test</button>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-left">
+        <p>&copy; 2025 Ak's Writing. Improve your typing skills with fun!</p>
+      </div>
+      <div class="footer-right">
+        <h4>Follow Us</h4>
+        <div class="socials">
+          <a href="https://athipkhan.github.io/Athipkhan-portfolio/" aria-label="Portfolio" target="_blank" rel="noopener noreferrer">🌐</a>
+          <a href="https://github.com/Athipkhan?tab=repositories" aria-label="GitHub" target="_blank" rel="noopener noreferrer">🐙</a>
+          <a href="http://www.linkedin.com/in/mohammed-athipkhan-m-158111292" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">💼</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="confetti-container" id="confettiContainer" aria-hidden="true"></div>
+
+<script>
+(() => {
+  // Sentences pool for each level
+  const sentencesByLevel = {
+    1: [
+      "The cat sat on the mat.",
+      "I like to code in JavaScript.",
+      "The sun is bright today.",
+      "My dog loves to play fetch.",
+      "We eat food every day.",
+      "She reads a book at night.",
+      "He runs in the park daily.",
+      "They watch movies on weekends.",
+      "Birds fly in the sky.",
+      "Fish swim in water."
+    ],
+    2: [
+      "Typing speed tests help improve your keyboard skills significantly.",
+      "Programming requires logic, creativity, and problem-solving abilities.",
+      "The quick brown fox jumps over the lazy dog repeatedly.",
+      "Practice makes perfect when learning to type faster and accurately.",
+      "Web development involves HTML, CSS, and JavaScript primarily.",
+      "Reading books expands your knowledge and imagination greatly.",
+      "Regular exercise keeps your body healthy and mind sharp.",
+      "Learning new languages opens doors to different cultures.",
+      "Healthy eating habits contribute to overall well-being.",
+      "Time management is crucial for productivity and success."
+    ],
+    3: [
+      "Mastering keyboard shortcuts can dramatically improve your workflow efficiency in various applications.",
+      "The intricate details of quantum mechanics continue to baffle even the most brilliant physicists worldwide.",
+      "Cognitive behavioral therapy techniques help individuals reframe negative thought patterns effectively.",
+      "Environmental sustainability requires collective effort from governments, corporations, and citizens alike.",
+      "Artificial intelligence and machine learning are transforming industries at an unprecedented pace currently.",
+      "Neuroscience research has revealed remarkable plasticity in the human brain throughout adulthood.",
+      "Effective communication skills are paramount in both personal and professional relationships undoubtedly.",
+      "Economic globalization has created interconnected markets with complex supply chains internationally.",
+      "Philosophical inquiries about consciousness have persisted for millennia without definitive answers.",
+      "Renewable energy technologies are advancing rapidly to address climate change concerns globally."
+    ],
+    4: [
+      "Phenomenological reduction, a concept in Husserlian philosophy, involves bracketing presuppositions to examine conscious experience impartially.",
+      "Cryptographic algorithms employ sophisticated mathematical principles to ensure data security in digital communications effectively.",
+      "Epistemological debates regarding the nature of justification and reliability continue to dominate contemporary analytic philosophy circles.",
+      "Neuroplasticity mechanisms demonstrate the brain's remarkable ability to reorganize itself by forming new neural connections throughout life.",
+      "Postmodern literary criticism often deconstructs textual authority and challenges traditional narrative structures and interpretations deliberately.",
+      "Quantum entanglement phenomena exhibit correlations between particles that transcend classical physics explanations mysteriously.",
+      "Metacognitive strategies enable learners to monitor and regulate their own cognitive processes during complex problem-solving tasks.",
+      "Sociolinguistic research examines how language variations correlate with social factors such as class, ethnicity, and gender systematically.",
+      "Algorithmic complexity theory analyzes the computational resources required to solve problems as their input size increases asymptotically.",
+      "Epigenetic modifications influence gene expression without altering the underlying DNA sequence, adding a layer of regulatory complexity."
+    ],
+    5: [
+      "The hermeneutic circle, a central concept in philosophical hermeneutics, describes the iterative process of understanding textual wholes through their parts and vice versa, presupposing a dialectical relationship between preunderstanding and interpretation that challenges objectivist approaches to meaning.",
+      "Superposition principles in quantum mechanics allow particles to exist in multiple states simultaneously until measurement collapses the wave function, posing profound questions about the nature of reality and observation that continue to elude classical intuitive explanations.",
+      "Non-Euclidean geometries, which reject the parallel postulate, revolutionized mathematical conceptions of space and later provided the foundational framework for Einstein's general theory of relativity, demonstrating mathematics' uncanny ability to describe physical reality decades before empirical verification.",
+      "The Hard Problem of consciousness, as formulated by David Chalmers, distinguishes between the relatively tractable questions about cognitive functions and the perplexing question of why and how physical processes in the brain give rise to subjective experiential qualities, presenting a potential limit to reductive physicalism.",
+      "Gödel's incompleteness theorems demonstrate inherent limitations in all but the most trivial formal systems, showing that consistency cannot be proven within the system itself and that there will always be true statements that are unprovable within the system, fundamentally altering mathematics' foundational aspirations."
+    ]
+  };
+
+  // Elements
+  const sentenceEl = document.getElementById('sentence');
+  const inputArea = document.getElementById('inputArea');
+  const progressBar = document.getElementById('progressBar');
+  const accuracyEl = document.getElementById('accuracy');
+  const wpmEl = document.getElementById('wpm');
+  const timeEl = document.getElementById('time');
+  const resultsEl = document.getElementById('results');
+  const restartBtn = document.getElementById('restartBtn');
+  const confettiContainer = document.getElementById('confettiContainer');
+  const levelCompleteEl = document.getElementById('levelComplete');
+  const levelButtons = document.querySelectorAll('.level-btn');
+
+  // State variables
+  let currentSentence = '';
+  let currentLevel = 1;
+  let startTime = null;
+  let timerInterval = null;
+  let finished = false;
+  let completedLevels = new Set();
+
+  // Initialize test
+  function initTest() {
+    // Get sentences for current level
+    const levelSentences = sentencesByLevel[currentLevel];
+
+    // Pick a random sentence
+    currentSentence = levelSentences[Math.floor(Math.random() * levelSentences.length)];
+    sentenceEl.textContent = currentSentence;
+
+    // Reset input and UI
+    inputArea.value = '';
+    inputArea.disabled = false;
+    inputArea.focus();
+
+    progressBar.style.width = '0%';
+    accuracyEl.textContent = 'Accuracy: 100%';
+    wpmEl.textContent = 'WPM: 0';
+    timeEl.textContent = 'Time: 0s';
+    resultsEl.textContent = '';
+    levelCompleteEl.style.display = 'none';
+    restartBtn.disabled = true;
+    finished = false;
+    startTime = null;
+
+    // Clear any confetti
+    confettiContainer.innerHTML = '';
+    confettiContainer.style.display = 'none';
+
+    // Remove any aria-live alerts from previous test
+    sentenceEl.setAttribute('aria-live', 'polite');
+  }
+
+  // Calculate accuracy percentage
+  function calculateAccuracy(typed, original) {
+    let correctChars = 0;
+    const minLength = Math.min(typed.length, original.length);
+
+    for (let i = 0; i < minLength; i++) {
+      if (typed[i] === original[i]) correctChars++;
+    }
+
+    return typed.length === 0 ? 100 : (correctChars / typed.length) * 100;
+  }
+
+  // Calculate WPM
+  function calculateWPM(typedLength, elapsedSeconds) {
+    if (elapsedSeconds === 0) return 0;
+    const wordsTyped = typedLength / 5;
+    const minutes = elapsedSeconds / 60;
+    return Math.round(wordsTyped / minutes);
+  }
+
+  // Update progress bar width
+  function updateProgressBar(typedLength, totalLength) {
+    const percent = Math.min((typedLength / totalLength) * 100, 100);
+    progressBar.style.width = percent + '%';
+  }
+
+  // Update timer display
+  function updateTimer() {
+    if (!startTime) return;
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    timeEl.textContent = `Time: ${elapsed}s`;
+  }
+
+  // Celebration animation: confetti
+  function launchConfetti() {
+    confettiContainer.innerHTML = '';
+    confettiContainer.style.display = 'block';
+
+    const confettiCount = 150;
+    const containerWidth = window.innerWidth;
+
+    for (let i = 0; i < confettiCount; i++) {
+      const confetti = document.createElement('div');
+      confetti.classList.add('confetti');
+      confetti.style.left = Math.random() * containerWidth + 'px';
+      confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+      confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+      confettiContainer.appendChild(confetti);
+
+      // Remove confetti after animation ends
+      confetti.addEventListener('animationend', () => {
+        confetti.remove();
+      });
+    }
+
+    // Hide confetti container after animation
+    setTimeout(() => {
+      confettiContainer.style.display = 'none';
+    }, 5000);
+  }
+
+  // Handle input event
+  function onInput() {
+    if (finished) return;
+
+    const typed = inputArea.value;
+    const totalLength = currentSentence.length;
+
+    // Start timer on first keystroke
+    if (!startTime && typed.length > 0) {
+      startTime = Date.now();
+      timerInterval = setInterval(() => {
+        updateTimer();
+        // Also update WPM live
+        const elapsedSeconds = (Date.now() - startTime) / 1000;
+        const wpm = calculateWPM(typed.length, elapsedSeconds);
+        wpmEl.textContent = `WPM: ${wpm}`;
+      }, 500);
+    }
+
+    // Update progress bar
+    updateProgressBar(typed.length, totalLength);
+
+    // Calculate accuracy
+    const accuracy = calculateAccuracy(typed, currentSentence);
+    accuracyEl.textContent = `Accuracy: ${accuracy.toFixed(1)}%`;
+
+    // Check if finished
+    if (typed === currentSentence) {
+      finished = true;
+      clearInterval(timerInterval);
+      inputArea.disabled = true;
+
+      // Final time and WPM
+      const elapsedSeconds = (Date.now() - startTime) / 1000;
+      timeEl.textContent = `Time: ${Math.floor(elapsedSeconds)}s`;
+      const finalWPM = calculateWPM(typed.length, elapsedSeconds);
+      wpmEl.textContent = `WPM: ${finalWPM}`;
+
+      // Final accuracy (should be 100%)
+      accuracyEl.textContent = 'Accuracy: 100%';
+
+      // Show level complete animation
+      levelCompleteEl.style.display = 'block';
+
+      // Show results summary
+      resultsEl.textContent = `Amazing! Your typing speed is ${finalWPM} WPM with perfect accuracy at level ${currentLevel}!`;
+
+      // Trigger celebration animation
+      launchConfetti();
+
+      // Enable restart button
+      restartBtn.disabled = false;
+
+      // Unlock next level if any
+      if (currentLevel < 5 && !completedLevels.has(currentLevel)) {
+        completedLevels.add(currentLevel);
+        unlockNextLevel(currentLevel + 1);
+      }
+
+      // Announce completion for screen readers
+      sentenceEl.setAttribute('aria-live', 'assertive');
+    }
+  }
+
+  // Unlock next level button
+  function unlockNextLevel(level) {
+    const btn = document.querySelector(`.level-btn[data-level="${level}"]`);
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.add('unlock-animation');
+      setTimeout(() => btn.classList.remove('unlock-animation'), 1500);
+    }
+  }
+
+  // Switch level
+  function switchLevel(level) {
+    level = parseInt(level);
+    if (level > 1 && !completedLevels.has(level - 1)) {
+      // Prevent switching to locked levels
+      return;
+    }
+    currentLevel = level;
+
+    // Update active button
+    levelButtons.forEach(btn => {
+      if (parseInt(btn.dataset.level) === currentLevel) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    // Reinitialize test with new level
+    clearInterval(timerInterval);
+    initTest();
+  }
+
+  // Set up level buttons
+  levelButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!btn.disabled) {
+        switchLevel(btn.dataset.level);
+      }
+    });
+  });
+
+  // Restart test handler
+  restartBtn.addEventListener('click', () => {
+    clearInterval(timerInterval);
+    initTest();
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    // Ctrl + Enter to restart
+    if (e.ctrlKey && e.key === 'Enter') {
+      e.preventDefault();
+      restartBtn.click();
+    }
+
+    // Esc to clear input
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      inputArea.value = '';
+      inputArea.focus();
+    }
+  });
+
+  // Initialize on page load
+  window.addEventListener('load', () => {
+    initTest();
+  });
+
+  // Attach input event listener
+  inputArea.addEventListener('input', onInput);
+
+  // Optional: prevent pasting to keep test honest
+  inputArea.addEventListener('paste', e => e.preventDefault());
+})();
+</script>
+</body>
+</html>
